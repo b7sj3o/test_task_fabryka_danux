@@ -38,6 +38,8 @@ IS_DOCKER=True
 DATABASE_URL=mysql+aiomysql://<username>:<password>@localhost:3306/<your_db_name>
 DOCKER_DATABASE_URL=mysql+aiomysql://<username>:<password>@db:3306/<your_db_name>
 
+MYSQL_ROOT_PASSWORD=<password> # for mysql image
+MYSQL_DATABASE=<your_db_name> # for mysql image
 
 SECRET_KEY=your_secret_key
 BATCH_SIZE=2000

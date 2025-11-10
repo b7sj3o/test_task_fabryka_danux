@@ -5,6 +5,7 @@ from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.config import settings
+from app.core.loggers import api_logger
 
 security  = HTTPBearer() # чисто токен
 
@@ -22,7 +23,9 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
         payload = jwt.decode(credentials.credentials, settings.secret_key, algorithms=[settings.algorithm])
         sub = payload.get("sub")
         if not sub:
+            api_logger.warning("Token verification failed: token has no subject")
             raise HTTPException(status_code=401, detail="Token has no subject")
         return sub
-    except JWTError:
+    except JWTError as e:
+        api_logger.warning(f"Token verification failed: {str(e)}")
         raise HTTPException(status_code=401, detail="Invalid or expired token")

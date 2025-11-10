@@ -8,6 +8,7 @@ from app.domain.schemas import ClosedCreditSchema, OpenCreditSchema
 from app.services.user_service import UserService
 from app.services.credit_service import CreditService
 from app.core.rate_limiting import limiter
+from app.core.loggers import api_logger
 
 
 router = APIRouter()
@@ -23,9 +24,12 @@ async def get_user_credits(
     user_id: int,
     db: AsyncSession = Depends(get_db)
 ):
+    api_logger.info(f"Getting credits for user_id={user_id}")
     user_service = UserService(db)
-    await user_service.get_user_by_id(user_id) # we don't need user, just check if user exists
+    await user_service.get_user_by_id(user_id)
     
     credit_service = CreditService(db)
-    return await credit_service.get_user_credits(user_id)
+    result = await credit_service.get_user_credits(user_id)
+    api_logger.info(f"Retrieved {len(result)} credits for user_id={user_id}")
+    return result
 
